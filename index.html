@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cabaran Wira Sifir</title>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #FF9800;
+            --danger: #f44336;
+            --bg-color: #eef2f5;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .screen {
+            display: none;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .active { display: block; }
+
+        h1, h2 { color: #333; margin-bottom: 20px; }
+        
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        input[readonly] {
+            background-color: #f0f0f0;
+            color: #777;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            margin-top: 10px;
+        }
+
+        button:active { transform: scale(0.98); }
+
+        .btn-start { background-color: var(--primary); color: white; }
+        .btn-easy { background-color: #8BC34A; color: white; }
+        .btn-medium { background-color: var(--secondary); color: white; }
+        .btn-hard { background-color: var(--danger); color: white; }
+        .btn-action { background-color: #2196F3; color: white; }
+
+        /* Game Screen Header */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .lives { color: var(--danger); font-size: 24px; }
+
+        .question-box {
+            font-size: 36px;
+            font-weight: bold;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px dashed #ccc;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-option {
+            background-color: #e0e0e0;
+            color: #333;
+            font-size: 22px;
+            padding: 20px;
+        }
+
+        .btn-option:hover { background-color: #d4d4d4; }
+
+        /* Shake animation for wrong answer */
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* Certificate Styling */
+        #certificate {
+            border: 10px solid #2c3e50;
+            padding: 30px;
+            background: #fff;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .cert-title { font-size: 24px; color: #2c3e50; font-weight: bold; }
+        .cert-body { margin: 20px 0; font-size: 16px; line-height: 1.6; text-align: left; }
+        .cert-rank { font-size: 28px; color: #d35400; font-weight: bold; margin: 15px 0; text-align: center; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #screen-cert, #screen-cert * { visibility: visible; }
+            #screen-cert {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                max-width: 100%;
+                box-shadow: none;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Skrin 1: Pendaftaran -->
+    <div id="screen-auth" class="screen active">
+        <h1>🎮 Cabaran Wira Sifir</h1>
+        <div class="form-group">
+            <label>Nama Murid:</label>
+            <input type="text" id="input-name" placeholder="Masukkan nama anda">
+        </div>
+        <div class="form-group">
+            <label>Nama Sekolah:</label>
+            <input type="text" id="input-school" value="SJKC Serendah" readonly>
+        </div>
+        <div class="form-group">
+            <label>Kelas:</label>
+            <input type="text" id="input-class" placeholder="Contoh: 3 Merah">
+        </div>
+        <button class="btn-start" onclick="submitAuth()">MULA PLAY</button>
+    </div>
+
+    <!-- Skrin 2: Pemilihan Tahap -->
+    <div id="screen-level" class="screen">
+        <h2>Pilih Tahap Kesukaran</h2>
+        <p>Pilih tahap yang ingin anda cabar!</p>
+        <button class="btn-easy" onclick="startGame('easy')">🟢 Mudah (Sifir 2-5, 10)</button>
+        <button class="btn-medium" onclick="startGame('medium')">🟡 Sederhana (Sifir 6-9)</button>
+        <button class="btn-hard" onclick="startGame('hard')">🔴 Susah (Sifir 11, 12 & Campuran)</button>
+    </div>
+
+    <!-- Skrin 3: Permainan -->
+    <div id="screen-game" class="screen">
+        <div class="game-header">
+            <div id="lives-display" class="lives">❤️❤️❤️</div>
+            <div>Soalan: <span id="q-num">1</span>/10</div>
+        </div>
+        <div id="question-card" class="question-box">0 × 0 = ?</div>
+        <div class="options-grid" id="options-container">
+            <!-- Pilihan jawapan dimasukkan secara dinamik -->
+        </div>
+    </div>
+
+    <!-- Skrin 4: Sijil Pencapaian -->
+    <div id="screen-cert" class="screen">
+        <div id="certificate">
+            <div class="cert-title">SIJIL PENCAPAIAN</div>
+            <h3>CABARAN WIRA SIFIR</h3>
+            <hr>
+            <div class="cert-body">
+                <p>Dengan ini diperakukan bahawa:</p>
+                <p><strong>NAMA:</strong> <span id="cert-name">-</span></p>
+                <p><strong>SEKOLAH:</strong> <span id="cert-school">SJKC Serendah</span></p>
+                <p><strong>KELAS:</strong> <span id="cert-class">-</span></p>
+                <p>Telah berjaya menamatkan semua soalan Matematik (Sifir) dengan pencapaian:</p>
+                <div class="cert-rank" id="cert-rank">RANKING: -</div>
+                <br>
+                <p style="text-align: right;"><strong>GURU MATEMATIK:</strong><br>TING WE TING</p>
+            </div>
+        </div>
+        <br>
+        <button class="btn-action no-print" onclick="window.print()">🖨️ Cetak / Muat Turun Sijil</button>
+        <button class="btn-start no-print" onclick="location.reload()">🔄 Main Lagi</button>
+    </div>
+
+    <script>
+        // Data Permainan
+        let playerData = { name: '', school: '', class: '' };
+        let currentLevel = 'easy';
+        let lives = 3;
+        let currentQuestionIndex = 0;
+        let questions = [];
+        let wrongAttempts = 0;
+
+        // Buka Skrin
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Skrin 1: Simpan Maklumat
+        function submitAuth() {
+            const name = document.getElementById('input-name').value.trim();
+            const school = document.getElementById('input-school').value.trim();
+            const className = document.getElementById('input-class').value.trim();
+
+            if (!name || !className) {
+                alert('Sila isi Nama dan Kelas terlebih dahulu!');
+                return;
+            }
+
+            playerData = { name, school, class: className };
+            showScreen('screen-level');
+        }
+
+        // Mula Permainan & Jana Soalan
+        function startGame(level) {
+            currentLevel = level;
+            lives = 3;
+            currentQuestionIndex = 0;
+            wrongAttempts = 0;
+            questions = generateQuestions(level);
+            
+            updateLivesDisplay();
+            showQuestion();
+            showScreen('screen-game');
+        }
+
+        // Jana Soalan Mengikut Tahap
+        function generateQuestions(level) {
+            let pool = [];
+            let tables = [];
+
+            if (level === 'easy') tables = [2, 3, 4, 5, 10];
+            else if (level === 'medium') tables = [6, 7, 8, 9];
+            else tables = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+            for (let i = 0; i < 10; i++) {
+                let num1 = tables[Math.floor(Math.random() * tables.length)];
+                let num2 = Math.floor(Math.random() * 10) + 1;
+                let ans = num1 * num2;
+                
+                // Jana 3 pilihan salah
+                let options = [ans];
+                while (options.length < 4) {
+                    let wrong = ans + (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? 1 : -1);
+                    if (wrong > 0 && !options.includes(wrong)) {
+                        options.push(wrong);
+                    }
+                }
+                
+                // Rawakkan pilihan jawapan
+                options.sort(() => Math.random() - 0.5);
+
+                pool.push({ num1, num2, ans, options });
+            }
+            return pool;
+        }
+
+        // Paparkan Soalan Semasa
+        function showQuestion() {
+            let q = questions[currentQuestionIndex];
+            document.getElementById('q-num').innerText = currentQuestionIndex + 1;
+            document.getElementById('question-card').innerText = `${q.num1} × ${q.num2} = ?`;
+
+            let container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.options.forEach(opt => {
+                let btn = document.createElement('button');
+                btn.className = 'btn-option';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, q.ans);
+                container.appendChild(btn);
+            });
+        }
+
+        // Semak Jawapan
+        function checkAnswer(selected, correct) {
+            const card = document.getElementById('question-card');
+
+            if (selected === correct) {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < 10) {
+                    showQuestion();
+                } else {
+                    endGame();
+                }
+            } else {
+                // Jawapan Salah
+                wrongAttempts++;
+                lives--;
+                updateLivesDisplay();
+                
+                // Kesan animasi salah
+                card.classList.add('shake');
+                setTimeout(() => card.classList.remove('shake'), 500);
+
+                if (lives <= 0) {
+                    alert('Nyawa anda telah habis! Permainan akan dimulakan semula untuk tahap ini.');
+                    startGame(currentLevel); // Ulang tahap jika nyawa habis
+                } else {
+                    alert('Jawapan salah! Sila cuba lagi soalan yang sama.');
+                }
+            }
+        }
+
+        // Kemaskini Paparan Nyawa
+        function updateLivesDisplay() {
+            let hearts = '';
+            for (let i = 0; i < lives; i++) hearts += '❤️';
+            document.getElementById('lives-display').innerText = hearts;
+        }
+
+        // Tamat Permainan & Tunjuk Sijil
+        function endGame() {
+            document.getElementById('cert-name').innerText = playerData.name;
+            document.getElementById('cert-school').innerText = playerData.school;
+            document.getElementById('cert-class').innerText = playerData.class;
+
+            // Kira Ranking
+            let rank = 'Rank S (Wira Legenda 🏆)';
+            if (wrongAttempts > 0 && wrongAttempts <= 2) {
+                rank = 'Rank A (Wira Pakar 🥇)';
+            } else if (wrongAttempts > 2) {
+                rank = 'Rank B (Wira Bijak 🥈)';
+            }
+
+            document.getElementById('cert-rank').innerText = rank;
+            showScreen('screen-cert');
+        }
+    </script>
+</body>
+</html>
